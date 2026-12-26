@@ -18,6 +18,12 @@
 
 ## The Intro
 
+<div align="center">
+
+![Myla Original Intro](docs/myla-intro.svg)
+
+</div>
+
 When Myla opens, the car screen goes black. Then:
 
 ```
