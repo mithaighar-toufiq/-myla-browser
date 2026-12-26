@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
     private static final String ADD_PIN_URL = "myla://addpin";
     private static final int PINNED_CAP = 50;
     private static final int HISTORY_CAP = 100;
-    private static final String BROWSER_START = "https://www.google.com";
+    private static final String BROWSER_START = "https://duckduckgo.com/";
     private static final int REQ_VOICE = 7001;
 
     private final List<WebView> tabs = new ArrayList<>();
@@ -166,7 +166,11 @@ public class MainActivity extends Activity {
     }
 
     private boolean compact() {
-        return getResources().getConfiguration().screenWidthDp < 720;
+        android.content.res.Configuration c =
+                getResources().getConfiguration();
+        // Phone portrait (narrow) and car landscape (short height)
+        // both get the compact, non-congested chrome.
+        return c.screenWidthDp < 720 || c.screenHeightDp < 520;
     }
 
     @Override
@@ -211,16 +215,24 @@ public class MainActivity extends Activity {
 
         boolean shortScreen =
                 getResources().getConfiguration().screenHeightDp < 500;
-        // Approved MYLA chrome logo in the glitch intro.
-        final ImageView name = new ImageView(this);
-        name.setImageResource(R.drawable.myla_logo);
-        name.setAdjustViewBounds(true);
+        // Original glitch intro: big MYLA text, mint A. Logo is icon only.
+        final TextView name = new TextView(this);
+        SpannableString nameText = new SpannableString("MYLA");
+        nameText.setSpan(new ForegroundColorSpan(ACCENT), 3, 4,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        name.setText(nameText);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(shortScreen ? 64 : 96);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setLetterSpacing(0.18f);
+        name.setGravity(Gravity.CENTER);
         name.setContentDescription("MYLA");
+        name.setShadowLayer(18f, 0f, 0f, ACCENT);
         name.setAlpha(0f);
         name.setScaleX(0.7f);
         name.setScaleY(0.7f);
         center.addView(name, new LinearLayout.LayoutParams(
-                dp(shortScreen ? 380 : 560),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
         View line = new View(this);
@@ -277,6 +289,8 @@ public class MainActivity extends Activity {
                 name.setTranslationX(jitterX[idx]);
                 name.setTranslationY(jitterY[idx]);
                 name.setRotation(idx % 2 == 0 ? -1.2f : 1.2f);
+                name.setShadowLayer(10f, idx % 2 == 0 ? -8f : 8f, 0f,
+                        idx % 2 == 0 ? Color.parseColor("#FF004C") : ACCENT);
                 name.setAlpha(idx == 4 ? 0.35f : idx == 6 ? 0.55f : 1f);
             }, 800 + i * 110L);
         }
@@ -285,6 +299,7 @@ public class MainActivity extends Activity {
             name.setTranslationX(0f);
             name.setTranslationY(0f);
             name.setRotation(0f);
+            name.setShadowLayer(18f, 0f, 0f, ACCENT);
             name.setAlpha(1f);
         }, 800 + jitterX.length * 110L + 80);
         line.animate().scaleX(1f).setStartDelay(500)
@@ -365,8 +380,8 @@ public class MainActivity extends Activity {
         b.setTextSize(compact() ? 15 : 17);
         b.setBackground(focusBg(panel(), panelFocus()));
         b.setFocusable(true);
-        b.setMinWidth(dp(compact() ? 52 : 64));
-        b.setMinHeight(dp(60));
+        b.setMinWidth(dp(compact() ? 48 : 64));
+        b.setMinHeight(dp(compact() ? 48 : 60));
         b.setPadding(dp(10), dp(10), dp(10), dp(10));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -443,8 +458,8 @@ public class MainActivity extends Activity {
         b.setTextSize(15);
         b.setBackground(focusBg(panel(), panelFocus()));
         b.setFocusable(true);
-        b.setMinHeight(dp(56));
-        b.setPadding(dp(14), dp(10), dp(14), dp(10));
+        b.setMinHeight(dp(compact() ? 48 : 56));
+        b.setPadding(dp(12), dp(8), dp(12), dp(8));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(dp(4), dp(4), dp(4), dp(4));
@@ -477,7 +492,7 @@ public class MainActivity extends Activity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(logoText);
         logo.setTextColor(textColor());
-        logo.setTextSize(30);
+        logo.setTextSize(compact ? 24 : 30);
         logo.setTypeface(Typeface.DEFAULT_BOLD);
         logo.setLetterSpacing(0.08f);
         logo.setFocusable(true);
@@ -490,7 +505,7 @@ public class MainActivity extends Activity {
         clockCol.setGravity(Gravity.END);
         clockView = new TextView(this);
         clockView.setTextColor(textColor());
-        clockView.setTextSize(17);
+        clockView.setTextSize(compact ? 15 : 17);
         clockView.setTypeface(Typeface.DEFAULT_BOLD);
         clockView.setGravity(Gravity.END);
         clockCol.addView(clockView);
@@ -571,7 +586,7 @@ public class MainActivity extends Activity {
         address.setSingleLine(true);
         address.setBackground(focusBg(panel(), panelFocus()));
         address.setFocusable(true);
-        address.setMinHeight(dp(60));
+        address.setMinHeight(dp(compact ? 52 : 60));
         address.setPadding(dp(16), dp(14), dp(16), dp(14));
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         address.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
@@ -786,11 +801,44 @@ public class MainActivity extends Activity {
 
     private String webSearchUrl(String query) {
         try {
-            return "https://www.google.com/search?q="
+            return "https://lite.duckduckgo.com/lite/?q="
                     + URLEncoder.encode(query, "UTF-8");
         } catch (UnsupportedEncodingException e) {
-            return "https://www.google.com/search?q=" + query;
+            return "https://lite.duckduckgo.com/lite/?q=" + query;
         }
+    }
+
+    // Resolve typed/spoken input to a real URL that loads in WebView.
+    // Known site names open directly; domains open directly;
+    // everything else goes to DuckDuckGo results (Google search
+    // shows a blank/captcha page inside WebView).
+    private String resolveInput(String input) {
+        String q = input == null ? "" : input.trim();
+        String low = q.toLowerCase(Locale.US);
+        if (low.equals("youtube") || low.equals("yt")
+                || low.equals("youtube.com") || low.equals("www.youtube.com")) {
+            return "https://m.youtube.com/";
+        }
+        if (low.startsWith("youtube ")) {
+            try {
+                return "https://m.youtube.com/results?search_query="
+                        + URLEncoder.encode(q.substring(8).trim(), "UTF-8");
+            } catch (UnsupportedEncodingException e) {
+                return "https://m.youtube.com/";
+            }
+        }
+        if (low.equals("google")) return "https://www.google.com/";
+        if (low.equals("whatsapp")) return "https://web.whatsapp.com/";
+        if (low.equals("instagram")) return "https://www.instagram.com/";
+        if (low.equals("facebook")) return "https://m.facebook.com/";
+        if (low.equals("telegram")) return "https://web.telegram.org/";
+        if (low.equals("amazon")) return "https://www.amazon.in/";
+        if (low.equals("flipkart")) return "https://www.flipkart.com/";
+        if (q.startsWith("http://") || q.startsWith("https://")) return q;
+        if (!q.contains(" ") && q.contains(".") && !q.endsWith(".")) {
+            return "https://" + q;
+        }
+        return webSearchUrl(q);
     }
 
     // ---------- State save / restore (car disconnect, reopen) ----------
@@ -1505,6 +1553,11 @@ public class MainActivity extends Activity {
                     showAddPinDialog();
                     return true;
                 }
+                if (url.startsWith("myla://search")) {
+                    String q = Uri.parse(url).getQueryParameter("q");
+                    if (q != null && !q.trim().isEmpty()) navigate(q);
+                    return true;
+                }
                 if ("myla://voice".equals(url)) {
                     startVoiceSearch();
                     return true;
@@ -1529,7 +1582,31 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageStarted(WebView view, String url,
+                                      android.graphics.Bitmap favicon) {
+                if (!tabs.isEmpty() && view == current()) {
+                    syncAddress(url);
+                    if (progress != null) {
+                        progress.setProgress(15);
+                        progress.setVisibility(View.VISIBLE);
+                    }
+                }
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req,
+                                        android.webkit.WebResourceError error) {
+                if (req != null && req.isForMainFrame()) {
+                    if (progress != null) progress.setVisibility(View.GONE);
+                    Toast.makeText(MainActivity.this,
+                            "Page could not load. Check internet and try again.",
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
+                if (progress != null) progress.setVisibility(View.GONE);
                 recordHistory(url, view.getTitle());
                 if (!tabs.isEmpty() && view == current()) {
                     syncAddress(url);
@@ -1713,19 +1790,14 @@ public class MainActivity extends Activity {
 
     private void navigate(String input) {
         String q = input == null ? "" : input.trim();
-        if (q.isEmpty()) return;
+        if (q.isEmpty() || tabs.isEmpty()) return;
         address.setHint("Search or type address");
-        String url;
-        if (q.startsWith("http://") || q.startsWith("https://")) {
-            url = q;
-        } else if (!q.contains(" ") && q.contains(".") && !q.endsWith(".")) {
-            url = "https://" + q;
-        } else {
-            try {
-                url = "https://www.google.com/search?q=" + URLEncoder.encode(q, "UTF-8");
-            } catch (UnsupportedEncodingException e) {
-                url = "https://www.google.com/search?q=" + q;
-            }
+        String url = resolveInput(q);
+        showActive();
+        syncAddress(url);
+        if (progress != null) {
+            progress.setProgress(10);
+            progress.setVisibility(View.VISIBLE);
         }
         current().loadUrl(url);
         address.clearFocus();
@@ -1803,6 +1875,23 @@ public class MainActivity extends Activity {
                 + "width:14px;height:14px;border:3px solid #06281D;border-radius:50%}"
                 + ".pin-tile,.recent-link{-webkit-touch-callout:none;"
                 + "-webkit-user-select:none;user-select:none}"
+                + "html,body{overflow-y:auto;-webkit-overflow-scrolling:touch}"
+                + "body{max-width:1100px;margin:0 auto;width:100%}"
+                + "@media(max-width:640px){body{padding:16px}"
+                + "h1{font-size:30px}.sub{font-size:14px}"
+                + "form{flex-wrap:wrap;margin:16px 0 12px}"
+                + "input{flex:1 1 100%;padding:14px 18px;font-size:18px}"
+                + "button,.voice{flex:1;padding:14px 10px;font-size:17px;text-align:center}"
+                + ".tile{flex:1 1 100%;min-height:130px;padding:24px 20px}"
+                + ".t{font-size:27px}.d{font-size:16px}h2{margin:22px 0 10px}}"
+                + "@media(max-height:520px){body{padding:14px 22px}"
+                + "h1{font-size:28px}.sub{font-size:14px}"
+                + "form{margin:12px 0 10px}input{padding:12px 18px;font-size:18px}"
+                + "button,.voice{padding:12px 20px;font-size:17px}"
+                + ".tile{min-height:104px;padding:18px 20px}"
+                + ".globe{width:40px;height:40px;margin-bottom:10px}"
+                + ".t{font-size:25px}.d{font-size:15px}"
+                + "h2{margin:18px 0 8px}.credit{margin-top:20px}}"
                 + "</style></head><body>"
                 + "<h1>Welcome, <span>Boss</span></h1>"
                 + "<div class='sub'>" + (incognito
@@ -1824,10 +1913,8 @@ public class MainActivity extends Activity {
                 + "<script>"
                 + "function mylaSearch(){var q=document.getElementById('q').value.trim();"
                 + "if(!q)return false;"
-                + "if(q.indexOf('.')>0&&q.indexOf(' ')<0){"
-                + "location.href=(q.indexOf('http')==0?q:'https://'+q);}"
-                + "else{location.href='https://www.google.com/search?q='"
-                + "+encodeURIComponent(q);}return false;}"
+                + "location.href='myla://search?q='+encodeURIComponent(q);"
+                + "return false;}"
                 + "function longPress(el,fn){var t=null,fired=false;"
                 + "function start(e){fired=false;t=setTimeout(function(){fired=true;fn();},700);}"
                 + "function cancel(){if(t)clearTimeout(t);}"
