@@ -1,5 +1,8 @@
 <div align="center">
 
+![Myla Logo](docs/myla-logo.svg)
+
+
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:050807,50:0a2e22,100:2dffb3&height=220&section=header&text=MYLA%20BROWSER&fontSize=64&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Your%20car%20screen.%20Your%20browser.%20Parked%20only.&descAlignY=58&descSize=18" width="100%"/>
 
 [![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&duration=2200&pause=600&color=2DFFB3&center=true&vCenter=true&width=720&lines=Glitch+Intro+%E2%80%A2+Voice+Search+%E2%80%A2+Translate;Incognito+%E2%80%A2+Auto+Theme+%E2%80%A2+Night+Brightness;Android+Auto+%E2%80%A2+Main+Screen+%E2%80%A2+Parked+Only)](https://github.com/mithaighar-toufiq/-myla-browser)
@@ -7,7 +10,7 @@
 ![Version](https://img.shields.io/badge/version-1.0-2dffb3?style=for-the-badge)
 ![Android](https://img.shields.io/badge/Android-15%2B-3ddc84?style=for-the-badge&logo=android&logoColor=white)
 ![Android Auto](https://img.shields.io/badge/Android%20Auto-Parked%20Only-4285f4?style=for-the-badge)
-![APK Size](https://img.shields.io/badge/APK-41%20KB-black?style=for-the-badge)
+![APK Size](https://img.shields.io/badge/APK-361%20KB-black?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Stars](https://img.shields.io/github/stars/mithaighar-toufiq/-myla-browser?style=for-the-badge&color=ffd700)
 
@@ -111,7 +114,7 @@ Myla is for **parked use only** on the main car screen. It does not bypass drivi
 - **Android Auto:** `CAR_LAUNCHER`, parked game category
 - **Min SDK:** 21 · **Target SDK:** 34
 - **Permissions:** Internet, Network State only
-- **APK size:** 41 KB
+- **APK size:** 361 KB
 
 ---
 

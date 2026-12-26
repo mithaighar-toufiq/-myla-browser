@@ -41,6 +41,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
@@ -210,23 +211,16 @@ public class MainActivity extends Activity {
 
         boolean shortScreen =
                 getResources().getConfiguration().screenHeightDp < 500;
-        // Text-only intro. No photo, no logo image.
-        final TextView name = new TextView(this);
-        SpannableString myla = new SpannableString("MYLA");
-        myla.setSpan(new ForegroundColorSpan(ACCENT), 3, 4,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        name.setText(myla);
-        name.setTextColor(Color.WHITE);
-        name.setTextSize(shortScreen ? 64 : 88);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setGravity(Gravity.CENTER);
-        name.setLetterSpacing(0.12f);
-        name.setShadowLayer(6f, 4f, 0f, Color.parseColor("#FF2D55"));
+        // Approved MYLA chrome logo in the glitch intro.
+        final ImageView name = new ImageView(this);
+        name.setImageResource(R.drawable.myla_logo);
+        name.setAdjustViewBounds(true);
+        name.setContentDescription("MYLA");
         name.setAlpha(0f);
         name.setScaleX(0.7f);
         name.setScaleY(0.7f);
         center.addView(name, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                dp(shortScreen ? 380 : 560),
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
         View line = new View(this);
@@ -284,8 +278,6 @@ public class MainActivity extends Activity {
                 name.setTranslationY(jitterY[idx]);
                 name.setRotation(idx % 2 == 0 ? -1.2f : 1.2f);
                 name.setAlpha(idx == 4 ? 0.35f : idx == 6 ? 0.55f : 1f);
-                name.setShadowLayer(6f, idx % 2 == 0 ? 5f : -5f, 0f,
-                        idx % 2 == 0 ? Color.parseColor("#FF2D55") : ACCENT);
             }, 800 + i * 110L);
         }
         introHandler.postDelayed(() -> {
@@ -294,7 +286,6 @@ public class MainActivity extends Activity {
             name.setTranslationY(0f);
             name.setRotation(0f);
             name.setAlpha(1f);
-            name.setShadowLayer(4f, 3f, 0f, ACCENT);
         }, 800 + jitterX.length * 110L + 80);
         line.animate().scaleX(1f).setStartDelay(500)
                 .setDuration(800).start();
