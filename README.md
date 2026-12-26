@@ -15,6 +15,28 @@
 
 ---
 
+
+## The Intro
+
+When Myla opens, the car screen goes black. Then:
+
+```
+        M Y L A
+    ───────────────
+      CAR BROWSER
+
+  Built by MITHAIGHAR TOUFIQ
+```
+
+- **Glitch motion** — the MYLA name zooms in with red and mint split shadows, shake, and flicker
+- **Mint line** grows under the name
+- **CAR BROWSER** fades up below
+- Credit at the bottom, tap to skip, home screen in about 3 seconds
+
+Then the home screen: **Welcome, Boss**, search bar with voice, one big Browser card, pinned sites, recent sites, and a three-lines menu — Translate, Night Brightness, Add Pin, Settings. Auto theme keeps it light in the day and dark at night.
+
+---
+
 ## How Myla Works
 
 ```mermaid
