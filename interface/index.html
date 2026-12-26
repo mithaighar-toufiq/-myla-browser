@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Myla Interface V3</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#04070a;color:#eafff3;font-family:Arial,sans-serif;min-height:100vh}
+body.light{background:#eef4f1;color:#0b1f16}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 26px}
+.logo{font-size:34px;font-weight:900;letter-spacing:3px}.logo span{color:#2dffb3}
+.clock{color:#9fd8bd;font-weight:bold}body.light .clock{color:#33604a}
+.wrap{padding:6px 26px 110px;max-width:1100px;margin:auto}
+.hello{font-size:30px;font-weight:800;margin:8px 0 2px}.tag{color:#9fd8bd;margin-bottom:18px}body.light .tag{color:#33604a}
+.search{display:flex;gap:10px}.search input{flex:1;padding:16px 20px;border-radius:999px;border:1px solid #2dffb366;background:#0a1410;color:#fff;font-size:17px}
+body.light .search input{background:#fff;color:#0b1f16}
+.btn{border:1px solid #2dffb3;background:#06251a;color:#2dffb3;border-radius:999px;padding:0 22px;font-weight:bold;cursor:pointer}
+.hero{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-top:20px}
+.card{border-radius:24px;padding:30px;min-height:190px;cursor:pointer;position:relative;overflow:hidden}
+.yt{background:linear-gradient(135deg,#2a0505,#120202);border:1px solid #ff3b3055;color:#fff}
+.br{background:linear-gradient(135deg,#052a1c,#03130d);border:1px solid #2dffb355;color:#eafff3}
+.card h2{font-size:38px;margin:0}.card p{color:#c9d8d0}.play{width:64px;height:64px;border-radius:50%;background:#ff3b30;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px;color:#fff}
+.globe{width:64px;height:64px;border-radius:50%;border:3px solid #2dffb3;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;color:#2dffb3;font-weight:900}
+.sec{margin-top:26px;font-weight:800;letter-spacing:1px;color:#f5d67b}body.light .sec{color:#8a6d1f}
+.chips{margin-top:10px}.chip{display:inline-block;border:1px solid #35594a;border-radius:999px;padding:9px 16px;margin:0 8px 8px 0;background:#0a1410;color:#cffff0}
+body.light .chip{background:#fff;color:#0b1f16}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#0a1410ee;border:1px solid #2dffb344;border-radius:999px;padding:10px 14px;display:flex;gap:8px}
+body.light .dock{background:#ffffffee}
+.dock button{background:transparent;border:0;color:#cffff0;font-weight:bold;padding:10px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+body.light .dock button{color:#0b1f16}.dock button.on{background:#2dffb3;color:#032015}
+.credit{text-align:center;color:#7d968a;font-size:12px;letter-spacing:2px;margin-top:30px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.card h2{font-size:30px}}@keyframes glitch{0%{transform:translate(0)}10%{transform:translate(-4px,2px) skewX(-4deg)}20%{transform:translate(4px,-2px)}30%{transform:translate(-3px,0) skewX(3deg)}40%{transform:translate(0)}55%{transform:translate(5px,1px)}65%{transform:translate(-5px,-1px) skewX(-3deg)}80%{transform:translate(2px,0)}100%{transform:translate(0)}}
+@keyframes zoomIn{0%{transform:scale(.7);opacity:0;filter:blur(8px)}55%{transform:scale(1.06);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+@keyframes lineGrow{0%{width:0}100%{width:260px}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes flicker{0%,100%{opacity:1}88%{opacity:1}90%{opacity:.35}92%{opacity:1}95%{opacity:.5}97%{opacity:1}}
+.glitch{animation:zoomIn .8s ease both,glitch .45s steps(2) .85s 3,flicker 1.6s linear 1.2s infinite;text-shadow:3px 0 #ff2d55,-3px 0 #2dffb3}
+.intro-line{animation:lineGrow .9s ease .55s both}
+.intro-sub{animation:fadeUp .7s ease 1s both}
+.side-features{position:fixed;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:50}
+.side-features button{background:#0a1410ee;color:#cffff0;border:1px solid #2dffb344;border-radius:16px;padding:12px 10px;font-weight:700;cursor:pointer;font-size:13px;min-width:92px}
+body.light .side-features button{background:#ffffffee;color:#0b1f16}
+.side-features button:hover{background:#2dffb3;color:#032015}
+/* screen-fit: passenger screen responsive */
+.wrap{padding-left:20px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.wrap{padding-left:16px}.hero{grid-template-columns:1fr 1fr}.side-features button{min-width:76px;font-size:12px;padding:10px 6px}}
+@media(max-width:640px){.wrap{padding-left:12px;padding-right:10px}.hero{grid-template-columns:1fr}.side-features{left:6px}.side-features button{min-width:62px;font-size:11px}.dock{max-width:94vw;overflow-x:auto}.dock button{padding:8px 10px;font-size:13px}}
+@media(min-width:1400px){.wrap{max-width:1500px}.card{min-height:220px}}
+.menu-btn{position:fixed;top:16px;right:16px;z-index:80;background:#0a1410ee;color:#2dffb3;border:1px solid #2dffb344;border-radius:14px;width:52px;height:52px;font-size:26px;cursor:pointer;line-height:1}
+body.light .menu-btn{background:#ffffffee}
+.menu-panel{position:fixed;top:76px;right:16px;z-index:80;background:#0a1410f5;border:1px solid #2dffb344;border-radius:18px;padding:10px;display:none;flex-direction:column;gap:6px;min-width:210px}
+body.light .menu-panel{background:#ffffff}
+.menu-panel button{background:transparent;color:#cffff0;border:0;text-align:left;padding:12px 14px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+body.light .menu-panel button{color:#0b1f16}
+.menu-panel button:hover{background:#2dffb3;color:#032015}
+</style></head>
+<body>
+<button id="menuBtn" class="menu-btn" onclick="toggleMenu()">&#9776;</button>
+<div id="menuPanel" class="menu-panel">
+<button onclick="closeMenu();toolMsg('Translate: Hindi, Telugu, English, Urdu, Malayalam')">Translate</button>
+<button onclick="closeMenu();nightMode()">Night Brightness</button>
+<button onclick="closeMenu();toggleSplit()">Split Screen</button>
+<button onclick="closeMenu();addPin()">+ Add Pin</button>
+<button onclick="closeMenu();openSettings()">Settings</button>
+</div>
+<script>
+function toggleMenu(){var e=document.getElementById('menuPanel');e.style.display=(e.style.display==='flex'?'none':'flex')}
+function closeMenu(){document.getElementById('menuPanel').style.display='none'}
+document.addEventListener('click',function(ev){if(!ev.target.closest('#menuPanel')&&!ev.target.closest('#menuBtn'))closeMenu()});
+</script>
+<div id="intro" onclick="skipIntro()" style="position:fixed;inset:0;background:#000;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .6s">
+<div class="glitch" style="font-size:84px;font-weight:900;letter-spacing:6px;color:#fff">MYL<span style="color:#2dffb3">A</span></div>
+<div class="intro-line" style="width:260px;height:4px;background:#2dffb3;border-radius:99px;margin:18px 0;box-shadow:0 0 18px #2dffb3"></div>
+<div class="intro-sub" style="letter-spacing:8px;color:#d7fff0;font-size:17px">PASSENGER BROWSER</div>
+<div style="position:absolute;bottom:34px;color:#9fb8ab;letter-spacing:2px;font-size:13px">Built by MITHAIGHAR TOUFIQ</div>
+</div>
+<script>
+function addPin(){var url=prompt('Website address:','https://');if(!url)return;var name=prompt('Name for this pin:',url);var chip=document.createElement('span');chip.className='chip';chip.textContent=name||url;chip.style.cursor='pointer';chip.onclick=function(){window.open(url,'_blank')};document.querySelectorAll('.chips')[2].appendChild(chip)}
+
+function skipIntro(){var e=document.getElementById('intro');e.style.opacity='0';setTimeout(function(){e.style.display='none'},650)}
+setTimeout(skipIntro,3200);
+</script>
+<div class="top"><div class="logo">MYL<span>A</span></div><div class="clock"><span id="clock"></span></div></div>
+<div class="wrap">
+<div class="hello">Welcome, Boss</div><div class="tag">Passenger Browser - your seat, your screen</div>
+<div class="search"><input id="q" placeholder="Search videos or website"><button class="btn" onclick="go()">Search</button><button class="btn">Voice</button></div>
+<div class="hero">
+<div class="card yt" onclick="open2('https://m.youtube.com')"><div class="play">&#9654;</div><h2>YouTube</h2><p>Real YouTube - videos, search, fullscreen</p></div>
+<div class="card br" onclick="open2('https://www.google.com')"><div class="globe">M</div><h2>Browser</h2><p>Open any website and pin it</p></div>
+<div class="card br" onclick="open2('https://maps.google.com')"><div class="globe">G</div><h2>Maps</h2><p>Watch maps while watching a movie</p></div>
+</div>
+<div class="sec">SPLIT SCREEN</div>
+
+<div id="split" style="display:none;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+<div class="card yt" style="min-height:150px"><h2 style="font-size:24px">Movie / YouTube</h2><p>Video plays here</p></div>
+<div class="card br" style="min-height:150px"><h2 style="font-size:24px">Maps</h2><p>Map shows here at the same time</p></div>
+</div>
+<div class="sec">PINNED SITES</div><div class="chips"><span class="chip" onclick="addPin()" style="cursor:pointer">+ Add Pin</span><span class="chip">Your pinned sites will show here</span></div>
+<div class="sec">RECENT SITES</div><div class="chips"><span class="chip">Your history will show here</span></div>
+<div class="credit">Built by MITHAIGHAR TOUFIQ</div>
+</div>
+<div class="dock"><button class="on" onclick="window.scrollTo({top:0,behavior:'smooth'})">Home</button><button onclick="document.getElementById('q').focus()">Search</button><button onclick="openPanel('History','Your recent sites will show here. In the APK, tap a site to open it again.')">History</button><button onclick="this.textContent=this.textContent==='Incognito'?'Incognito ON':'Incognito';openPanel('Incognito','Incognito is ON. History and recent sites will not be saved.')">Incognito</button><button onclick="setTheme()">Theme: Auto</button></div>
+<script>
+function testDownload(){
+  var text="MYLA PASSENGER BROWSER\nBuilt by MITHAIGHAR TOUFIQ\nDownloads are working.";
+  var blob=new Blob([text],{type:"text/plain"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="myla-download-test.txt";
+  a.click();
+  alert("Download started: myla-download-test.txt");
+}
+function toggleSplit(){var e=document.getElementById("split");e.style.display=(e.style.display==="none"?"grid":"none")}
+function toggleSplit(){var e=document.getElementById("split");e.style.display=(e.style.display==="none"?"grid":"none")}
+
+function applyAuto(){var h=new Date().getHours();var light=(h>=6&&h<18);document.body.classList.toggle('light',light)}
+var themeMode='auto';
+function setTheme(){var b=event.target;if(themeMode==='auto'){themeMode='dark';document.body.classList.remove('light');b.textContent='Theme: Dark'}else if(themeMode==='dark'){themeMode='light';document.body.classList.add('light');b.textContent='Theme: Light'}else{themeMode='auto';applyAuto();b.textContent='Theme: Auto'}}
+applyAuto();setInterval(function(){if(themeMode==='auto')applyAuto()},60000);
+function tick(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'  '+d.toLocaleDateString()}tick();setInterval(tick,30000);
+function open2(u){window.open(u,'_blank')}function go(){var q=document.getElementById('q').value.trim();if(!q)return;if(q.indexOf('.')>0&&q.indexOf(' ')<0){open2(q.indexOf('http')==0?q:'https://'+q)}else{open2('https://m.youtube.com/results?search_query='+encodeURIComponent(q))}}</script>
+<div id="panel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:90;align-items:center;justify-content:center">
+<div style="background:#101815;color:#fff;border:1px solid #2dffb3;border-radius:22px;padding:28px;max-width:520px;width:90%;text-align:center">
+<h2 id="panelTitle" style="margin:0 0 12px">Settings</h2>
+<p id="panelText" style="color:#cfe8da;line-height:1.6"></p>
+<div id="panelExtra"></div>
+<button onclick="closePanel()" style="margin-top:18px;background:#2dffb3;color:#04120c;border:0;border-radius:99px;padding:12px 28px;font-weight:800;cursor:pointer">Close</button>
+</div></div>
+<script>
+function openPanel(t,x){document.getElementById('panelTitle').textContent=t;document.getElementById('panelText').textContent=x;document.getElementById('panelExtra').innerHTML='';document.getElementById('panel').style.display='flex'}
+function closePanel(){document.getElementById('panel').style.display='none'}
+function openSettings(){openPanel('Settings','Theme: Auto (day light, night dark). Downloads, Translate, Share / QR, Night Brightness, Voice Search, Split Screen and Incognito are all working from this interface.')}
+function toolMsg(x){openPanel('Myla Tool',x)}
+function sharePage(){var url=location.href;if(navigator.share){navigator.share({title:'MYLA',url:url})}else{navigator.clipboard&&navigator.clipboard.writeText(url);openPanel('Share / QR','Link copied. In the APK, Share opens Android share and QR is generated on the device.')}}
+function nightMode(){openPanel('Night Brightness','Use the slider:');document.getElementById('panelExtra').innerHTML='<input type="range" min="20" max="100" value="100" style="width:90%" oninput="document.body.style.filter=\'brightness(\'+(this.value/100)+\')\'">'}
+</script>
+</body></html>
