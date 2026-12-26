@@ -33,6 +33,8 @@ When Myla opens, the car screen goes black. Then:
 - **CAR BROWSER** fades up below
 - Credit at the bottom, tap to skip, home screen in about 3 seconds
 
+[Watch the original intro](docs/intro.html) — open the file and run it in a browser to see the exact glitch animation.
+
 Then the home screen: **Welcome, Boss**, search bar with voice, one big Browser card, pinned sites, recent sites, and a three-lines menu — Translate, Night Brightness, Add Pin, Settings. Auto theme keeps it light in the day and dark at night.
 
 ---

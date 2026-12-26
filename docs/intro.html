@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYLA - Car Browser Intro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.logo{font-size:clamp(64px,14vw,160px);font-weight:900;letter-spacing:14px;animation:glitch 3.2s ease both,zoomIn 3.2s ease both}
+.logo span{color:#2dffb3;text-shadow:0 0 24px #2dffb3}
+.line{width:0;height:4px;background:#2dffb3;box-shadow:0 0 18px #2dffb3;margin:22px auto;animation:lineGrow 3.2s ease both}
+.sub{letter-spacing:12px;font-size:clamp(14px,2.4vw,24px);color:#d7fff1;animation:fadeUp 3.2s ease both}
+.credit{position:fixed;bottom:28px;letter-spacing:3px;font-size:13px;color:#9adfc6;animation:fadeUp 3.2s ease both}
+.tap{position:fixed;bottom:58px;font-size:12px;letter-spacing:4px;color:#666;animation:flicker 1.2s infinite}
+@keyframes zoomIn{0%{transform:scale(.7);filter:blur(14px);opacity:0}35%{transform:scale(1.04);filter:blur(0);opacity:1}55%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes glitch{0%,100%{text-shadow:none}12%{text-shadow:-6px 0 #ff004c,6px 0 #2dffb3;transform:translateX(-4px) skewX(-4deg)}18%{text-shadow:6px 0 #ff004c,-6px 0 #2dffb3;transform:translateX(4px)}24%{text-shadow:none;transform:none}42%{text-shadow:-4px 0 #ff004c,4px 0 #2dffb3}48%{text-shadow:none}}
+@keyframes lineGrow{0%{width:0}45%{width:min(520px,72vw)}100%{width:min(520px,72vw)}}
+@keyframes fadeUp{0%,40%{opacity:0;transform:translateY(18px)}70%,100%{opacity:1;transform:none}}
+@keyframes flicker{0%,100%{opacity:.25}50%{opacity:.9}}
+</style>
+</head>
+<body onclick="document.querySelector('.sub').textContent='WELCOME, BOSS'">
+<div class="logo">MYL<span>A</span></div>
+<div class="line"></div>
+<div class="sub">CAR BROWSER</div>
+<div class="tap">TAP TO SKIP</div>
+<div class="credit">Built by MITHAIGHAR TOUFIQ</div>
+</body>
+</html>
