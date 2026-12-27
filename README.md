@@ -10,14 +10,35 @@
 ![Version](https://img.shields.io/badge/version-1.0-2dffb3?style=for-the-badge)
 ![Android](https://img.shields.io/badge/Android-15%2B-3ddc84?style=for-the-badge&logo=android&logoColor=white)
 ![Android Auto](https://img.shields.io/badge/Android%20Auto-Parked%20Only-4285f4?style=for-the-badge)
-![APK Size](https://img.shields.io/badge/APK-361%20KB-black?style=for-the-badge)
+![APK Size](https://img.shields.io/badge/APK-89%20KB-black?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Stars](https://img.shields.io/github/stars/mithaighar-toufiq/-myla-browser?style=for-the-badge&color=ffd700)
 
 </div>
 
+<div align="center">
+
+### [DOWNLOAD MYLA BROWSER v1.0 APK](https://github.com/mithaighar-toufiq/-myla-browser/releases/download/v1.0/Myla-Browser-v1.0.apk)
+
+Direct APK download. No ZIP. Install on your phone, connect Android Auto, park the car, open Myla.
+
+</div>
+
 ---
 
+## Why Myla
+
+Your car screen already has Android Auto. Myla turns that parked main screen into a **real fullscreen browser** - search, voice search, YouTube, any website - with zero icon clutter. One small three-lines menu holds everything. The website gets 100% of the screen.
+
+| Problem | Myla |
+|---|---|
+| No browser on Android Auto main screen | Real browser, parked only |
+| Icons covering the website | Fullscreen site, one tiny menu |
+| Typing on car screen is slow | Voice Search |
+| Sites you open daily | Pin them yourself |
+| Bright screen at night | Auto theme + Night Brightness |
+
+---
 
 ## The Intro
 
@@ -82,7 +103,9 @@ Myla turns your **parked car screen** into a real browser. Search the web, open 
 | **Night Brightness** | Dim the screen for night use |
 | **Incognito** | History and recent sites are not saved |
 | **Auto Theme** | Day light, night dark, automatic |
-| **Responsive UI** | Fits the car screen size |
+| **Fullscreen Browsing** | Website gets 100% screen, one small floating menu |
+| **Three-Lines Menu** | History, Incognito, Theme, Translate, Night, Pin, Settings |
+| **Responsive UI** | Fits phone and car screen size, no congestion |
 
 English interface. No duplicate features. Everything working.
 
@@ -114,7 +137,7 @@ Myla is for **parked use only** on the main car screen. It does not bypass drivi
 - **Android Auto:** `CAR_LAUNCHER`, parked game category
 - **Min SDK:** 21 · **Target SDK:** 34
 - **Permissions:** Internet, Network State only
-- **APK size:** 361 KB
+- **APK size:** 89 KB
 
 ---
 
