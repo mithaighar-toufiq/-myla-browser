@@ -1,7 +1,7 @@
 package com.tousi.mylapassenger;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.net.ConnectivityManager;
@@ -97,11 +98,124 @@ public class MainActivity extends Activity {
     private int panelFocus() { return Color.parseColor(lightMode ? "#D9F2E6" : "#173D2C"); }
     private int textColor() { return Color.parseColor(lightMode ? "#0B1F16" : "#EAFFF5"); }
     private int mutedColor() { return Color.parseColor(lightMode ? "#4A6B5C" : "#8FB8A6"); }
-    private AlertDialog.Builder dialogBuilder() {
-        return lightMode
-                ? new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
-                : new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert);
+    // Custom dark dialogs: system dialog renders as a blank white box
+    // with invisible text on the car screen, so every dialog is built by
+    // hand - black panel, white/mint text, large touch rows.
+    private interface ItemAction { void run(int which); }
+
+    private void styleDarkInput(EditText input) {
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.parseColor("#8FB8A6"));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#12291D"));
+        bg.setCornerRadius(dp(10));
+        bg.setStroke(dp(1), ACCENT);
+        input.setBackground(bg);
+        input.setPadding(dp(16), dp(14), dp(16), dp(14));
+        input.setTextSize(18);
     }
+
+    private Dialog darkDialog(String title, View content,
+                              String[] labels, Runnable[] actions) {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(22), dp(18), dp(22), dp(14));
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setColor(Color.parseColor("#0A1410"));
+        panelBg.setCornerRadius(dp(18));
+        panelBg.setStroke(dp(2), ACCENT);
+        root.setBackground(panelBg);
+        TextView titleView = new TextView(this);
+        titleView.setText(title);
+        titleView.setTextColor(ACCENT);
+        titleView.setTextSize(22);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setPadding(0, 0, 0, dp(12));
+        root.addView(titleView);
+        if (content != null) root.addView(content);
+        if (labels != null && labels.length > 0) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.END);
+            row.setPadding(0, dp(10), 0, 0);
+            for (int i = 0; i < labels.length; i++) {
+                final Runnable action = actions != null && i < actions.length
+                        ? actions[i] : null;
+                Button btn = new Button(this);
+                btn.setText(labels[i]);
+                btn.setTextColor(ACCENT);
+                btn.setTextSize(17);
+                btn.setAllCaps(false);
+                btn.setBackgroundColor(Color.TRANSPARENT);
+                btn.setMinHeight(dp(56));
+                btn.setPadding(dp(18), dp(10), dp(18), dp(10));
+                btn.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    if (action != null) action.run();
+                });
+                row.addView(btn);
+            }
+            root.addView(row);
+        }
+        dialog.setContentView(root);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new ColorDrawable(Color.TRANSPARENT));
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            int screenH = getResources().getDisplayMetrics().heightPixels;
+            dialog.getWindow().setLayout(
+                    Math.min((int) (screenW * 0.92f), dp(560)),
+                    Math.min((int) (screenH * 0.92f),
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        dialog.show();
+        return dialog;
+    }
+
+    private void showDarkItems(String title, String[] items, ItemAction action) {
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        final Dialog[] holder = new Dialog[1];
+        for (int i = 0; i < items.length; i++) {
+            final int which = i;
+            TextView row = new TextView(this);
+            row.setText(items[i]);
+            row.setTextColor(Color.WHITE);
+            row.setTextSize(19);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinHeight(dp(64));
+            row.setPadding(dp(14), dp(14), dp(14), dp(14));
+            row.setBackgroundColor(Color.parseColor("#0E241A"));
+            row.setOnClickListener(v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                action.run(which);
+            });
+            list.addView(row);
+            if (i < items.length - 1) {
+                View divider = new View(this);
+                divider.setBackgroundColor(Color.parseColor("#1E3D2E"));
+                list.addView(divider, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+            }
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(list);
+        holder[0] = darkDialog(title, scroll,
+                new String[]{"Close"}, new Runnable[]{null});
+    }
+
+    private void showDarkMessage(String title, String message,
+                                 String[] labels, Runnable[] actions) {
+        TextView msg = new TextView(this);
+        msg.setText(message);
+        msg.setTextColor(Color.WHITE);
+        msg.setTextSize(17);
+        msg.setLineSpacing(dp(4), 1f);
+        darkDialog(title, msg, labels, actions);
+    }
+
     private static final String DESKTOP_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
                     + "Chrome/131.0.0.0 Safari/537.36";
@@ -120,7 +234,10 @@ public class MainActivity extends Activity {
     private String mobileUa = "";
     private boolean browserShowing = false;
 
-    private LinearLayout root;
+    private FrameLayout root;
+    private LinearLayout chromeTop;
+    private LinearLayout chromeBar;
+    private LinearLayout floatingMenu;
     private LinearLayout tabBar;
     private FrameLayout webHolder;
     private EditText address;
@@ -391,11 +508,10 @@ public class MainActivity extends Activity {
     }
 
     // ---------- Browser UI ----------
-    // Layout: top bar (MYLA, clock/date, three-lines menu), tabs, toolbar,
-    // web content, bottom dock. Each feature lives in
-    // exactly one place: Translate/Night/Add Pin/Settings in the
-    // menu; Home/Search/History/Incognito/Theme in the dock; Pin/Voice
-    // (home search)/Desktop in their single spots.
+    // Clean minimal layout: top bar (MYLA, clock/date, three-lines menu),
+    // minimal toolbar, web content. No bottom dock, no icon rows.
+    // History/Incognito/Theme/Translate/Night/Add Pin/Settings/Tabs
+    // all live inside the three-lines menu.
     private LinearLayout menuButton() {
         LinearLayout btn = new LinearLayout(this);
         btn.setOrientation(LinearLayout.VERTICAL);
@@ -419,52 +535,119 @@ public class MainActivity extends Activity {
         return btn;
     }
 
+    private LinearLayout floatingMenuButton() {
+        LinearLayout btn = new LinearLayout(this);
+        btn.setOrientation(LinearLayout.VERTICAL);
+        btn.setGravity(Gravity.CENTER);
+        GradientDrawable bgd = new GradientDrawable();
+        bgd.setColor(Color.argb(165, 4, 18, 12));
+        bgd.setCornerRadius(dp(22));
+        bgd.setStroke(dp(1), Color.argb(160, 46, 230, 168));
+        btn.setBackground(bgd);
+        btn.setAlpha(0.85f);
+        btn.setFocusable(true);
+        btn.setClickable(true);
+        btn.setContentDescription("Menu");
+        for (int i = 0; i < 3; i++) {
+            View bar = new View(this);
+            bar.setBackgroundColor(ACCENT);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(18), dp(2));
+            if (i > 0) lp.setMargins(0, dp(4), 0, 0);
+            btn.addView(bar, lp);
+        }
+        btn.setOnClickListener(v -> showMenu());
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(44), dp(44),
+                Gravity.BOTTOM | Gravity.END);
+        lp.setMargins(0, 0, dp(14), dp(14));
+        btn.setLayoutParams(lp);
+        btn.setVisibility(View.GONE);
+        return btn;
+    }
+
+    private boolean isHomeUrl(String url) {
+        return url == null || url.startsWith("data:")
+                || url.contains("home.local") || HOME.equals(url);
+    }
+
+    // Website open = 100% fullscreen. No top bar, tabs, toolbar,
+    // address bar or dock. Only the small floating menu button.
+    private void updateChromeVisibility(String url) {
+        boolean home = isHomeUrl(url);
+        if (chromeTop != null) chromeTop.setVisibility(home ? View.VISIBLE : View.GONE);
+        if (chromeBar != null) chromeBar.setVisibility(home ? View.VISIBLE : View.GONE);
+        if (floatingMenu != null) floatingMenu.setVisibility(home ? View.GONE : View.VISIBLE);
+        if (incognitoBanner != null) {
+            incognitoBanner.setVisibility(home && incognito ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void showSearchDialog() {
+        EditText input = new EditText(this);
+        input.setHint("Search or type website");
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
+        if (!tabs.isEmpty() && !isHomeUrl(current().getUrl())) {
+            input.setText(current().getUrl());
+            input.setSelection(input.getText().length());
+        }
+        styleDarkInput(input);
+        Dialog dialog = darkDialog("Search", input,
+                new String[]{"Cancel", "Go"},
+                new Runnable[]{null,
+                        () -> navigate(input.getText().toString())});
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            navigate(input.getText().toString());
+            dialog.dismiss();
+            return true;
+        });
+        input.requestFocus();
+    }
+
     private void showMenu() {
-        String[] items = {"Translate", "Night Brightness",
-                "+ Add Pin", "Settings"};
-        dialogBuilder()
-                .setTitle("Menu")
-                .setItems(items, (d, which) -> {
-                    if (which == 0) showTranslateDialog();
-                    else if (which == 1) showNightDialog();
-                    else if (which == 2) showAddPinDialog();
-                    else showSettings();
-                })
-                .setNegativeButton("Close", null)
-                .show();
+        String themeText = themeMode == THEME_AUTO ? "Auto"
+                : themeMode == THEME_DARK ? "Dark" : "Light";
+        String[] items = {"Home", "Search", "Back", "Forward", "Reload",
+                "Pin this page", "New Tab", "Close Tab", "History",
+                incognito ? "Incognito: On" : "Incognito: Off",
+                "Theme: " + themeText + " (tap to change)",
+                "Translate", "Night Brightness", "+ Add Pin", "Settings",
+                desktopMode ? "Desktop: On" : "Desktop: Off"};
+        showDarkItems("Menu", items, which -> {
+                    if (which == 0) { if (!tabs.isEmpty()) loadHome(current()); }
+                    else if (which == 1) showSearchDialog();
+                    else if (which == 2) { if (current().canGoBack()) current().goBack(); }
+                    else if (which == 3) { if (current().canGoForward()) current().goForward(); }
+                    else if (which == 4) current().reload();
+                    else if (which == 5) pinCurrentPage();
+                    else if (which == 6) newTab(HOME);
+                    else if (which == 7) closeTab(active);
+                    else if (which == 8) showHistory();
+                    else if (which == 9) toggleIncognito();
+                    else if (which == 10) cycleTheme();
+                    else if (which == 11) showTranslateDialog();
+                    else if (which == 12) showNightDialog();
+                    else if (which == 13) showAddPinDialog();
+                    else if (which == 14) showSettings();
+                    else toggleDesktop();
+                });
     }
 
     private void showSettings() {
         String themeText = themeMode == THEME_AUTO
                 ? "Auto (day light, night dark)"
                 : themeMode == THEME_DARK ? "Dark" : "Light";
-        dialogBuilder()
-                .setTitle("Settings")
-                .setMessage("Myla Browser v2.2\n"
+        showDarkMessage("Settings",
+                "Myla Browser v1.0\n"
                         + "Theme: " + themeText + "\n"
                         + "Desktop mode: " + (desktopMode ? "On" : "Off") + "\n"
                         + "Main car screen: parked only, handbrake on. "
                         + "Android Auto blocks Myla while driving.\n\n"
-                        + "Built by MITHAIGHAR TOUFIQ")
-                .setPositiveButton("Car Setup", (d, w) -> showSetup())
-                .setNegativeButton("Close", null)
-                .show();
-    }
-
-    private Button dockButton(String label) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextColor(textColor());
-        b.setTextSize(15);
-        b.setBackground(focusBg(panel(), panelFocus()));
-        b.setFocusable(true);
-        b.setMinHeight(dp(compact() ? 48 : 56));
-        b.setPadding(dp(12), dp(8), dp(12), dp(8));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
-        b.setLayoutParams(lp);
-        return b;
+                        + "Built by MITHAIGHAR TOUFIQ",
+                new String[]{"Close",
+                        desktopMode ? "Mobile Mode" : "Desktop Mode",
+                        "Car Setup"},
+                new Runnable[]{null, () -> toggleDesktop(), () -> showSetup()});
     }
 
     private void showBrowser(Bundle savedInstanceState) {
@@ -476,13 +659,17 @@ public class MainActivity extends Activity {
             return;
         }
         boolean compact = compact();
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        root = new FrameLayout(this);
         root.setBackgroundColor(bg());
-        LinearLayout main = root;
+        LinearLayout main = new LinearLayout(this);
+        main.setOrientation(LinearLayout.VERTICAL);
+        main.setBackgroundColor(bg());
+        root.addView(main, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // Top bar: MYLA logo, clock/date, three-lines menu.
         LinearLayout top = new LinearLayout(this);
+        chromeTop = top;
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(dp(18), dp(6), dp(6), dp(2));
@@ -522,41 +709,13 @@ public class MainActivity extends Activity {
         clockHandler.removeCallbacks(clockTick);
         clockHandler.postDelayed(clockTick, 20000);
 
-        // First-launch info strip (non-blocking, dismiss once).
-        final SharedPreferences noticePrefs =
-                getSharedPreferences("myla", MODE_PRIVATE);
-        if (!noticePrefs.getBoolean("notice_seen", false)) {
-            final LinearLayout notice = new LinearLayout(this);
-            notice.setOrientation(LinearLayout.HORIZONTAL);
-            notice.setGravity(Gravity.CENTER_VERTICAL);
-            notice.setBackgroundColor(panelFocus());
-            notice.setPadding(dp(16), dp(8), dp(8), dp(8));
-            TextView noticeText = new TextView(this);
-            noticeText.setText("Main car screen: use Myla only when parked "
-                    + "with the handbrake on.");
-            noticeText.setTextColor(textColor());
-            noticeText.setTextSize(17);
-            notice.addView(noticeText, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            Button ok = toolButton("OK");
-            ok.setOnClickListener(v -> {
-                noticePrefs.edit().putBoolean("notice_seen", true).apply();
-                ((ViewGroup) notice.getParent()).removeView(notice);
-            });
-            notice.addView(ok);
-            main.addView(notice, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-
         HorizontalScrollView tabScroll = new HorizontalScrollView(this);
         tabScroll.setFocusable(false);
         tabBar = new LinearLayout(this);
         tabBar.setOrientation(LinearLayout.HORIZONTAL);
         tabBar.setPadding(dp(6), dp(6), dp(6), dp(2));
         tabScroll.addView(tabBar);
-        main.addView(tabScroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        tabScroll.setVisibility(View.GONE); // tabs live in the menu, no icon rows
 
         Button back = toolButton("<");
         back.setContentDescription("Back");
@@ -567,11 +726,6 @@ public class MainActivity extends Activity {
         Button reload = toolButton(compact ? "R" : "Reload");
         reload.setContentDescription("Reload");
         reload.setOnClickListener(v -> current().reload());
-        Button go = toolButton("Go");
-        go.setOnClickListener(v -> navigate(address.getText().toString()));
-        desktopBtn = toolButton(desktopLabel());
-        desktopBtn.setContentDescription("Desktop mode toggle");
-        desktopBtn.setOnClickListener(v -> toggleDesktop());
         Button pinBtn = toolButton("Pin");
         pinBtn.setContentDescription("Pin current page to home");
         pinBtn.setTextColor(Color.BLACK);
@@ -603,37 +757,16 @@ public class MainActivity extends Activity {
             return false;
         });
 
-        if (compact) {
-            HorizontalScrollView barScroll = new HorizontalScrollView(this);
-            barScroll.setFocusable(false);
-            LinearLayout controls = new LinearLayout(this);
-            controls.setOrientation(LinearLayout.HORIZONTAL);
-            controls.setGravity(Gravity.CENTER_VERTICAL);
-            controls.setPadding(dp(4), dp(2), dp(4), dp(2));
-            controls.addView(back); controls.addView(fwd); controls.addView(reload);
-            controls.addView(pinBtn); controls.addView(desktopBtn);
-            barScroll.addView(controls);
-            main.addView(barScroll);
-
-            LinearLayout addrRow = new LinearLayout(this);
-            addrRow.setOrientation(LinearLayout.HORIZONTAL);
-            addrRow.setGravity(Gravity.CENTER_VERTICAL);
-            addrRow.setPadding(dp(6), dp(2), dp(6), dp(6));
-            addrRow.addView(address, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            addrRow.addView(go);
-            main.addView(addrRow);
-        } else {
-            LinearLayout bar = new LinearLayout(this);
-            bar.setOrientation(LinearLayout.HORIZONTAL);
-            bar.setGravity(Gravity.CENTER_VERTICAL);
-            bar.setPadding(dp(6), dp(4), dp(6), dp(6));
-            bar.addView(back); bar.addView(fwd); bar.addView(reload);
-            bar.addView(address, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            bar.addView(go); bar.addView(pinBtn); bar.addView(desktopBtn);
-            main.addView(bar);
-        }
+        LinearLayout bar = new LinearLayout(this);
+        chromeBar = bar;
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(10), dp(4), dp(10), dp(8));
+        bar.addView(back); bar.addView(fwd); bar.addView(reload);
+        bar.addView(address, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        bar.addView(pinBtn);
+        main.addView(bar);
 
         incognitoBanner = new TextView(this);
         incognitoBanner.setText("Incognito ON - history and recent sites are not saved");
@@ -650,49 +783,17 @@ public class MainActivity extends Activity {
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         progress.setVisibility(View.GONE);
-        main.addView(progress, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(5)));
 
         // Content: single WebView.
         webHolder = new FrameLayout(this);
         main.addView(webHolder, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        floatingMenu = floatingMenuButton();
+        root.addView(floatingMenu);
+        FrameLayout.LayoutParams progressLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(3), Gravity.TOP);
+        root.addView(progress, progressLp);
 
-        // Bottom dock: Home, Search, History, Incognito, Theme.
-        HorizontalScrollView dockScroll = new HorizontalScrollView(this);
-        dockScroll.setFocusable(false);
-        LinearLayout dock = new LinearLayout(this);
-        dock.setOrientation(LinearLayout.HORIZONTAL);
-        dock.setGravity(Gravity.CENTER);
-        dock.setPadding(dp(8), dp(4), dp(8), dp(8));
-        Button dockHome = dockButton("Home");
-        dockHome.setOnClickListener(v -> { if (!tabs.isEmpty()) loadHome(current()); });
-        dock.addView(dockHome);
-        Button dockSearch = dockButton("Search");
-        dockSearch.setOnClickListener(v -> {
-            if (address != null) {
-                address.setText("");
-                address.setHint("Search the web or type address");
-                address.requestFocus();
-            }
-            Toast.makeText(this, "Type a search or website, then tap Go",
-                    Toast.LENGTH_SHORT).show();
-        });
-        dock.addView(dockSearch);
-        Button dockHistory = dockButton("History");
-        dockHistory.setOnClickListener(v -> showHistory());
-        dock.addView(dockHistory);
-        incognitoBtn = dockButton(incognitoLabel());
-        incognitoBtn.setContentDescription("Incognito mode toggle");
-        incognitoBtn.setOnClickListener(v -> toggleIncognito());
-        dock.addView(incognitoBtn);
-        themeBtn = dockButton(themeLabel());
-        themeBtn.setContentDescription("Theme: Auto, Dark or Light");
-        themeBtn.setOnClickListener(v -> cycleTheme());
-        dock.addView(themeBtn);
-        dockScroll.addView(dock);
-        main.addView(dockScroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         updateIncognitoUi();
 
         setContentView(root);
@@ -731,7 +832,8 @@ public class MainActivity extends Activity {
             incognitoBtn.setTextSize(15);
         }
         if (incognitoBanner != null) {
-            incognitoBanner.setVisibility(incognito ? View.VISIBLE : View.GONE);
+            boolean home = tabs.isEmpty() || isHomeUrl(current().getUrl());
+            incognitoBanner.setVisibility(home && incognito ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -1157,10 +1259,10 @@ public class MainActivity extends Activity {
         for (PinEntry e : loadPinned()) if (e.url.equals(url)) found = e;
         if (found == null) return;
         final PinEntry target = found;
-        dialogBuilder()
-                .setTitle("Remove pin?")
-                .setMessage(target.name + "\n" + hostOf(target.url))
-                .setPositiveButton("Remove", (d, w) -> {
+        showDarkMessage("Remove pin?",
+                target.name + "\n" + hostOf(target.url),
+                new String[]{"Cancel", "Remove"},
+                new Runnable[]{null, () -> {
                     List<PinEntry> pins = loadPinned();
                     List<PinEntry> kept = new ArrayList<>();
                     for (PinEntry e : pins) if (!e.url.equals(target.url)) kept.add(e);
@@ -1168,29 +1270,31 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "Pin removed: " + target.name,
                             Toast.LENGTH_SHORT).show();
                     refreshHomeIfShowing();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                }});
     }
 
     private void showAddPinDialog() {
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(24), dp(8), dp(24), dp(8));
+        form.setPadding(0, dp(4), 0, dp(4));
         final EditText nameInput = new EditText(this);
         nameInput.setHint("Name (optional)");
-        nameInput.setTextSize(18);
+        styleDarkInput(nameInput);
         form.addView(nameInput);
         final EditText urlInput = new EditText(this);
         urlInput.setHint("Website address, e.g. example.com");
-        urlInput.setTextSize(18);
+        styleDarkInput(urlInput);
+        LinearLayout.LayoutParams urlLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        urlLp.topMargin = dp(12);
+        urlInput.setLayoutParams(urlLp);
         urlInput.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_VARIATION_URI);
         form.addView(urlInput);
-        dialogBuilder()
-                .setTitle("Add Pin")
-                .setView(form)
-                .setPositiveButton("Pin", (d, w) -> {
+        darkDialog("Add Pin", form,
+                new String[]{"Cancel", "Pin"},
+                new Runnable[]{null, () -> {
                     String url = normalizeUrl(urlInput.getText().toString());
                     if (url == null) {
                         Toast.makeText(this, "Type a valid website address",
@@ -1198,9 +1302,7 @@ public class MainActivity extends Activity {
                         return;
                     }
                     pinSite(nameInput.getText().toString(), url);
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                }});
     }
 
     private void refreshHomeIfShowing() {
@@ -1221,12 +1323,10 @@ public class MainActivity extends Activity {
             for (PinEntry e : pins) {
                 String name = e.name.length() > 42
                         ? e.name.substring(0, 42) + "..." : e.name;
-                sb.append("<a class='tile pin-tile' data-url='").append(esc(e.url))
+                sb.append("<a class='link pin-tile' data-url='").append(esc(e.url))
                   .append("' href='").append(esc(e.url)).append("'>")
-                  .append("<span class='pinicon'></span>")
-                  .append("<span class='t'>").append(esc(name)).append("</span>")
-                  .append("<span class='d'>").append(esc(hostOf(e.url)))
-                  .append("</span></a>");
+                  .append(esc(name)).append(" <span style='opacity:.65'>")
+                  .append(esc(hostOf(e.url))).append("</span></a>");
             }
             sb.append("<div style='color:%MUTED%;font-size:15px;flex:1 1 100%'>")
               .append("Long-press a pinned site to remove it.</div>");
@@ -1354,9 +1454,10 @@ public class MainActivity extends Activity {
     private void showNightDialog() {
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(24), dp(12), dp(24), dp(8));
+        form.setPadding(0, dp(4), 0, dp(4));
         final TextView label = new TextView(this);
         label.setText("Brightness: " + Math.round(nightBrightness * 100) + "%");
+        label.setTextColor(Color.WHITE);
         label.setTextSize(18);
         form.addView(label);
         SeekBar seek = new SeekBar(this);
@@ -1375,20 +1476,16 @@ public class MainActivity extends Activity {
             }
         });
         form.addView(seek);
-        dialogBuilder()
-                .setTitle("Night Brightness")
-                .setView(form)
-                .setPositiveButton("Done", (d, w) ->
-                        getSharedPreferences("myla", MODE_PRIVATE).edit()
-                                .putFloat("night_brightness", nightBrightness).apply())
-                .setNeutralButton("Reset", (d, w) -> {
+        darkDialog("Night Brightness", form,
+                new String[]{"Reset", "Done"},
+                new Runnable[]{() -> {
                     nightBrightness = 1f;
                     applyBrightness();
                     getSharedPreferences("myla", MODE_PRIVATE).edit()
                             .putFloat("night_brightness", 1f).apply();
                     Toast.makeText(this, "Brightness normal", Toast.LENGTH_SHORT).show();
-                })
-                .show();
+                }, () -> getSharedPreferences("myla", MODE_PRIVATE).edit()
+                        .putFloat("night_brightness", nightBrightness).apply()});
     }
 
     // ---------- Voice Search (system speech service, no mic permission) ----------
@@ -1444,9 +1541,7 @@ public class MainActivity extends Activity {
         }
         final String[] names = {"Hindi", "Telugu", "English", "Urdu", "Malayalam"};
         final String[] codes = {"hi", "te", "en", "ur", "ml"};
-        dialogBuilder()
-                .setTitle("Translate page to")
-                .setItems(names, (d, which) -> {
+        showDarkItems("Translate page to", names, which -> {
                     String translated = translateUrl(url, codes[which]);
                     if (translated == null) {
                         Toast.makeText(this, "This page cannot be translated",
@@ -1457,9 +1552,7 @@ public class MainActivity extends Activity {
                                 + " - some sites may not translate",
                                 Toast.LENGTH_LONG).show();
                     }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                });
     }
 
     private String translateUrl(String url, String lang) {
@@ -1779,9 +1872,9 @@ public class MainActivity extends Activity {
     }
 
     private void syncAddress(String url) {
+        updateChromeVisibility(url);
         if (address == null) return;
-        if (url == null || url.startsWith("data:") || url.contains("home.local")
-                || HOME.equals(url)) {
+        if (isHomeUrl(url)) {
             address.setText("");
         } else {
             address.setText(url);
@@ -1805,7 +1898,7 @@ public class MainActivity extends Activity {
 
     private void toggleDesktop() {
         desktopMode = !desktopMode;
-        desktopBtn.setText(desktopLabel());
+        if (desktopBtn != null) desktopBtn.setText(desktopLabel());
         for (WebView w : tabs) {
             w.getSettings().setUserAgentString(desktopMode ? DESKTOP_UA : mobileUa);
             w.getSettings().setLoadWithOverviewMode(true);
@@ -1847,13 +1940,11 @@ public class MainActivity extends Activity {
                 + ".voice:focus,.voice:active{border-color:#2EE6A8}"
                 + ".grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}"
                 + ".tile{color:#EAFFF5;text-decoration:none;border-radius:22px;"
-                + "padding:34px 26px;flex:1 1 260px;min-height:190px;"
+                + "padding:28px 26px;flex:1 1 100%;min-height:0;"
                 + "border:2px solid " + cBorder + ";outline:none;display:block}"
                 + ".tile.web{background:linear-gradient(160deg,#0B2E20,#04120C)}"
                 + ".tile:active,.tile:focus{border-color:#2EE6A8}"
-                + ".globe{display:block;width:58px;height:58px;background:#2EE6A8;"
                 + "border-radius:50%;position:relative;margin-bottom:18px}"
-                + ".globe:after{content:'';position:absolute;left:10px;top:10px;"
                 + "width:32px;height:32px;border:3px solid #06281D;border-radius:50%}"
                 + ".t{display:block;font-size:34px;font-weight:bold}"
                 + ".d{display:block;color:#B9D8C9;font-size:18px;margin-top:6px}"
@@ -1869,14 +1960,12 @@ public class MainActivity extends Activity {
                 + "min-height:0;padding:24px 22px;flex:1 1 220px}"
                 + ".pin-tile .t{font-size:22px}"
                 + ".pin-tile .d{color:" + cMuted + ";font-size:15px}"
-                + ".pinicon{display:block;width:46px;height:46px;background:#2EE6A8;"
                 + "border-radius:50%;position:relative;margin-bottom:14px}"
-                + ".pinicon:after{content:'';position:absolute;left:13px;top:13px;"
                 + "width:14px;height:14px;border:3px solid #06281D;border-radius:50%}"
                 + ".pin-tile,.recent-link{-webkit-touch-callout:none;"
                 + "-webkit-user-select:none;user-select:none}"
                 + "html,body{overflow-y:auto;-webkit-overflow-scrolling:touch}"
-                + "body{max-width:1100px;margin:0 auto;width:100%}"
+                + "body{max-width:860px;margin:0 auto;width:100%}"
                 + "@media(max-width:640px){body{padding:16px}"
                 + "h1{font-size:30px}.sub{font-size:14px}"
                 + "form{flex-wrap:wrap;margin:16px 0 12px}"
@@ -1889,7 +1978,6 @@ public class MainActivity extends Activity {
                 + "form{margin:12px 0 10px}input{padding:12px 18px;font-size:18px}"
                 + "button,.voice{padding:12px 20px;font-size:17px}"
                 + ".tile{min-height:104px;padding:18px 20px}"
-                + ".globe{width:40px;height:40px;margin-bottom:10px}"
                 + ".t{font-size:25px}.d{font-size:15px}"
                 + "h2{margin:18px 0 8px}.credit{margin-top:20px}}"
                 + "</style></head><body>"
@@ -1904,10 +1992,10 @@ public class MainActivity extends Activity {
                 + "<a class='voice' href='myla://voice'>Voice</a></form>"
                 + "<div class='grid'>"
                 + "<a class='tile web' href='" + BROWSER_START + "'>"
-                + "<span class='globe'></span><span class='t'>Browser</span>"
+                + "<span class='t'>Browser</span>"
                 + "<span class='d'>Open any website and pin it</span></a>"
                 + "</div>"
-                + "<div class='grid'>" + pinnedSitesHtml() + "</div>"
+                + "<div class='links'>" + pinnedSitesHtml() + "</div>"
                 + "<div class='links'>" + recentSitesHtml() + "</div>"
                 + "<div class='credit'>Built by MITHAIGHAR TOUFIQ</div>"
                 + "<script>"
