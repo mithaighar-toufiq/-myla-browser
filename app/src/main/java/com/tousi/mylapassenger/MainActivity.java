@@ -34,6 +34,7 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
@@ -220,6 +221,11 @@ public class MainActivity extends Activity {
     private static final String DESKTOP_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
                     + "Chrome/131.0.0.0 Safari/537.36";
+    // Modern Chrome mobile UA, no "; wv" WebView marker: Google serves a
+    // blank/captcha page to the default WebView UA.
+    private static final String MOBILE_UA =
+            "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
+                    + "(KHTML, like Gecko) Chrome/131.0.6778.200 Mobile Safari/537.36";
     private static final String HOME = "about:home";
     private static final String SETUP_URL = "myla://setup";
     private static final String HISTORY_URL = "myla://history";
@@ -235,7 +241,7 @@ public class MainActivity extends Activity {
     private int active = 0;
     private boolean desktopMode = false;
     private int searchEngine = ENGINE_GOOGLE;
-    private String mobileUa = "";
+    private String mobileUa = MOBILE_UA;
     private boolean browserShowing = false;
 
     private FrameLayout root;
@@ -938,20 +944,79 @@ public class MainActivity extends Activity {
         return "https://www.google.com/";
     }
 
-    private String webSearchUrl(String query) {
-        String base;
-        if (searchEngine == ENGINE_DUCKDUCKGO) {
-            base = "https://lite.duckduckgo.com/lite/?q=";
-        } else if (searchEngine == ENGINE_BING) {
-            base = "https://www.bing.com/search?q=";
-        } else {
-            base = "https://www.google.com/search?q=";
-        }
+    private String duckSearchUrl(String query) {
         try {
-            return base + URLEncoder.encode(query, "UTF-8");
+            return "https://lite.duckduckgo.com/lite/?q="
+                    + URLEncoder.encode(query, "UTF-8");
         } catch (UnsupportedEncodingException e) {
-            return base + query;
+            return "https://lite.duckduckgo.com/lite/?q=" + query;
         }
+    }
+
+    private String webSearchUrl(String query) {
+        if (searchEngine == ENGINE_DUCKDUCKGO) return duckSearchUrl(query);
+        String base = searchEngine == ENGINE_BING
+                ? "https://www.bing.com/search?q="
+                : "https://www.google.com/search?q=";
+        String suffix = searchEngine == ENGINE_BING ? "" : "&udm=14&hl=en";
+        try {
+            return base + URLEncoder.encode(query, "UTF-8") + suffix;
+        } catch (UnsupportedEncodingException e) {
+            return base + query + suffix;
+        }
+    }
+
+    // Google sometimes answers WebView with a blank page, a captcha, or an
+    // HTTP error. Detect that and fall back so search always shows results.
+    private String googleSearchQuery(String url) {
+        if (url == null) return null;
+        try {
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            String path = uri.getPath();
+            if (host == null || path == null) return null;
+            if (!(host.equals("google.com") || host.contains(".google."))
+                    || !path.startsWith("/search")) return null;
+            String q = uri.getQueryParameter("q");
+            return q == null || q.trim().isEmpty() ? null : q;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void fallbackToDuck(WebView view, String query) {
+        String marker = "google-fallback:" + query;
+        if (marker.equals(view.getTag())) return; // already fell back once
+        view.setTag(marker);
+        Toast.makeText(this, "Google blocked, switched to DuckDuckGo",
+                Toast.LENGTH_LONG).show();
+        view.loadUrl(duckSearchUrl(query));
+    }
+
+    private void checkGooglePage(final WebView view, final String url) {
+        final String query = googleSearchQuery(url);
+        if (query == null) return;
+        // Give Google's JS a moment to render, then look at what is shown.
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            String now = view.getUrl();
+            if (now == null || googleSearchQuery(now) == null) return;
+            view.evaluateJavascript(
+                    "(function(){var t=(document.body?document.body.innerText:'')||'';"
+                    + "var blocked=/unusual traffic|captcha|not a robot|"
+                    + "before you continue/i.test(t);"
+                    + "return t.trim().length+'|'+(blocked?'blocked':'ok');})()",
+                    value -> {
+                        String v = value == null ? ""
+                                : value.replace("\"", "");
+                        int len = 0;
+                        try {
+                            len = Integer.parseInt(v.split("\\|")[0]);
+                        } catch (Exception ignored) { }
+                        if (v.contains("blocked") || len < 200) {
+                            fallbackToDuck(view, query);
+                        }
+                    });
+        }, 2500);
     }
 
     // Resolve typed/spoken input to a real URL that loads in WebView.
@@ -1660,8 +1725,9 @@ public class MainActivity extends Activity {
         // Login popups (Google sign-in) open as a new tab instead of failing.
         s.setSupportMultipleWindows(true);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
-        if (mobileUa.isEmpty()) mobileUa = s.getUserAgentString();
-        if (desktopMode) s.setUserAgentString(DESKTOP_UA);
+        // Strip any "; wv" WebView marker, then use the clean Chrome UA.
+        mobileUa = MOBILE_UA.replace("; wv", "");
+        s.setUserAgentString(desktopMode ? DESKTOP_UA : mobileUa);
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
 
         w.setWebViewClient(new WebViewClient() {
@@ -1734,6 +1800,8 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest req,
                                         android.webkit.WebResourceError error) {
                 if (req != null && req.isForMainFrame()) {
+                    String gq = googleSearchQuery(req.getUrl().toString());
+                    if (gq != null) { fallbackToDuck(view, gq); return; }
                     if (progress != null) progress.setVisibility(View.GONE);
                     Toast.makeText(MainActivity.this,
                             "Page could not load. Check internet and try again.",
@@ -1742,7 +1810,18 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest req,
+                                            WebResourceResponse resp) {
+                if (req != null && req.isForMainFrame()
+                        && resp != null && resp.getStatusCode() >= 400) {
+                    String gq = googleSearchQuery(req.getUrl().toString());
+                    if (gq != null) fallbackToDuck(view, gq);
+                }
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
+                checkGooglePage(view, url);
                 if (progress != null) progress.setVisibility(View.GONE);
                 recordHistory(url, view.getTitle());
                 if (!tabs.isEmpty() && view == current()) {
