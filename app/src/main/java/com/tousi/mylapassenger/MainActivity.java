@@ -137,8 +137,9 @@ public class MainActivity extends Activity {
         if (content != null) root.addView(content);
         if (labels != null && labels.length > 0) {
             LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.END);
+            row.setOrientation(labels.length > 3
+                    ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            row.setGravity(labels.length > 3 ? Gravity.END : Gravity.END);
             row.setPadding(0, dp(10), 0, 0);
             for (int i = 0; i < labels.length; i++) {
                 final Runnable action = actions != null && i < actions.length
@@ -225,12 +226,15 @@ public class MainActivity extends Activity {
     private static final String ADD_PIN_URL = "myla://addpin";
     private static final int PINNED_CAP = 50;
     private static final int HISTORY_CAP = 100;
-    private static final String BROWSER_START = "https://duckduckgo.com/";
+    private static final int ENGINE_GOOGLE = 0;
+    private static final int ENGINE_DUCKDUCKGO = 1;
+    private static final int ENGINE_BING = 2;
     private static final int REQ_VOICE = 7001;
 
     private final List<WebView> tabs = new ArrayList<>();
     private int active = 0;
     private boolean desktopMode = false;
+    private int searchEngine = ENGINE_GOOGLE;
     private String mobileUa = "";
     private boolean browserShowing = false;
 
@@ -298,6 +302,10 @@ public class MainActivity extends Activity {
 
         SharedPreferences prefs = getSharedPreferences("myla", MODE_PRIVATE);
         desktopMode = prefs.getBoolean("desktop_mode", false);
+        searchEngine = prefs.getInt("search_engine", ENGINE_GOOGLE);
+        if (searchEngine < ENGINE_GOOGLE || searchEngine > ENGINE_BING) {
+            searchEngine = ENGINE_GOOGLE;
+        }
         themeMode = prefs.getInt("theme_mode", THEME_AUTO);
         applyThemeMode();
         nightBrightness = prefs.getFloat("night_brightness", 1f);
@@ -633,21 +641,44 @@ public class MainActivity extends Activity {
                 });
     }
 
+    private String searchEngineName() {
+        if (searchEngine == ENGINE_DUCKDUCKGO) return "DuckDuckGo";
+        if (searchEngine == ENGINE_BING) return "Bing";
+        return "Google";
+    }
+
+    private void showSearchEngineDialog() {
+        String[] items = {
+                (searchEngine == ENGINE_GOOGLE ? "Google (selected)" : "Google"),
+                (searchEngine == ENGINE_DUCKDUCKGO ? "DuckDuckGo (selected)" : "DuckDuckGo"),
+                (searchEngine == ENGINE_BING ? "Bing (selected)" : "Bing")};
+        showDarkItems("Search Engine", items, which -> {
+            searchEngine = which;
+            getSharedPreferences("myla", MODE_PRIVATE).edit()
+                    .putInt("search_engine", searchEngine).apply();
+            Toast.makeText(this, "Search engine: " + searchEngineName(),
+                    Toast.LENGTH_SHORT).show();
+            refreshHomeIfShowing();
+        });
+    }
+
     private void showSettings() {
         String themeText = themeMode == THEME_AUTO
                 ? "Auto (day light, night dark)"
                 : themeMode == THEME_DARK ? "Dark" : "Light";
         showDarkMessage("Settings",
                 "Myla Browser v1.0\n"
+                        + "Search engine: " + searchEngineName() + "\n"
                         + "Theme: " + themeText + "\n"
                         + "Desktop mode: " + (desktopMode ? "On" : "Off") + "\n"
                         + "Main car screen: parked only, handbrake on. "
                         + "Android Auto blocks Myla while driving.\n\n"
                         + "Built by MITHAIGHAR TOUFIQ",
-                new String[]{"Close",
+                new String[]{"Close", "Search Engine",
                         desktopMode ? "Mobile Mode" : "Desktop Mode",
                         "Car Setup"},
-                new Runnable[]{null, () -> toggleDesktop(), () -> showSetup()});
+                new Runnable[]{null, () -> showSearchEngineDialog(),
+                        () -> toggleDesktop(), () -> showSetup()});
     }
 
     private void showBrowser(Bundle savedInstanceState) {
@@ -901,19 +932,32 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String searchEngineHome() {
+        if (searchEngine == ENGINE_DUCKDUCKGO) return "https://duckduckgo.com/";
+        if (searchEngine == ENGINE_BING) return "https://www.bing.com/";
+        return "https://www.google.com/";
+    }
+
     private String webSearchUrl(String query) {
+        String base;
+        if (searchEngine == ENGINE_DUCKDUCKGO) {
+            base = "https://lite.duckduckgo.com/lite/?q=";
+        } else if (searchEngine == ENGINE_BING) {
+            base = "https://www.bing.com/search?q=";
+        } else {
+            base = "https://www.google.com/search?q=";
+        }
         try {
-            return "https://lite.duckduckgo.com/lite/?q="
-                    + URLEncoder.encode(query, "UTF-8");
+            return base + URLEncoder.encode(query, "UTF-8");
         } catch (UnsupportedEncodingException e) {
-            return "https://lite.duckduckgo.com/lite/?q=" + query;
+            return base + query;
         }
     }
 
     // Resolve typed/spoken input to a real URL that loads in WebView.
     // Known site names open directly; domains open directly;
-    // everything else goes to DuckDuckGo results (Google search
-    // shows a blank/captcha page inside WebView).
+    // everything else goes to the selected search engine
+    // (Google default; changeable in Settings).
     private String resolveInput(String input) {
         String q = input == null ? "" : input.trim();
         String low = q.toLowerCase(Locale.US);
@@ -1991,7 +2035,7 @@ public class MainActivity extends Activity {
                 + "<button type='submit'>Search</button>"
                 + "<a class='voice' href='myla://voice'>Voice</a></form>"
                 + "<div class='grid'>"
-                + "<a class='tile web' href='" + BROWSER_START + "'>"
+                + "<a class='tile web' href='" + searchEngineHome() + "'>"
                 + "<span class='t'>Browser</span>"
                 + "<span class='d'>Open any website and pin it</span></a>"
                 + "</div>"
